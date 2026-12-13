@@ -176,7 +176,28 @@ function openCheckout(){if(!cartLines().length){toast('Your bag is empty');retur
 function itemText(i){return i.name+(i.size?' '+i.size:'')+' × '+i.qty}
 function placeOrder(){const name=$('coName').value.trim(),phone=$('coPhone').value.trim(),address=$('coAddress').value.trim(),email=$('coEmail').value.trim();if(!name||!phone||!address){toast('Please complete name, phone and address');return}const id='DSH-'+Date.now().toString().slice(-6);const items=cartLines().map(l=>({id:l.p.id,name:l.p.name,size:l.size,qty:l.qty,price:l.price}));const order={id,name,phone,email,address,payment:$('coPayment').value,items,total:cartTotal(),status:'Order received',created:new Date().toISOString()};orders.unshift(order);customer={name,email};try{localStorage.setItem('dishora_customer',JSON.stringify(customer))}catch(e){}cart={};persist();updateCart();closeModal('checkoutModal');toast('Order request saved: '+id);showModal('trackModal');$('trackId').value=id;$('trackEmail').value=email;trackOrder();if(settings.whatsapp){window.open('https://wa.me/'+settings.whatsapp+'?text='+encodeURIComponent(orderMessage(order)),'_blank')}}
 function orderMessage(o){return `Hello Dishora, I would like to confirm order ${o.id}.\nName: ${o.name}\nPhone: ${o.phone}\nAddress: ${o.address}\nPayment preference: ${o.payment}\nItems: ${o.items.map(i=>i.name+' '+i.size+' x '+i.qty+' ('+money(i.price*i.qty)+')').join(', ')}\nTotal: ${money(o.total)}\nPlease confirm availability and delivery.`}
-function whatsappCart(){const L=cartLines();if(!L.length){toast('Your bag is empty');return}const msg='Hello Dishora, I would like to order:\n'+L.map(l=>`${l.p.name} ${l.size} x ${l.qty} (${money(l.price*l.qty)})`).join('\n')+`\nTotal: ${money(cartTotal())}\nPlease confirm delivery.`;window.open('https://wa.me/'+(settings.whatsapp||PHONE_DEFAULT)+'?text='+encodeURIComponent(msg),'_blank')}
+
+function whatsappCart(){
+  const L = cartLines();
+  if(!L.length){
+    toast('Your bag is empty');
+    return;
+  }
+
+  const subtotal = cartTotal();
+  const delivery = 30;
+  const total = subtotal + delivery;
+
+  const msg = 'Hello Dishora, I would like to order:\n'
+    + L.map(l => `${l.p.name} ${l.size} x ${l.qty} (${money(l.price*l.qty)})`).join('\n')
+    + `\nSubtotal: ${money(subtotal)}`
+    + `\nDelivery Charges: ${money(delivery)}`
+    + `\nGrand Total: ${money(total)}`
+    + '\nPlease confirm my order.';
+
+  window.open('https://wa.me/'+(settings.whatsapp||PHONE_DEFAULT)+'?text='+encodeURIComponent(msg),'_blank');
+}
+
 function whatsappGeneral(){window.open('https://wa.me/'+(settings.whatsapp||PHONE_DEFAULT)+'?text='+encodeURIComponent('Hello Dishora, I would like to know more about your spices.'),'_blank')}
 function openLogin(){if(customer){$('loginName').value=customer.name||'';$('loginEmail').value=customer.email||'';renderAccountOrders()}showModal('loginModal')}
 function login(){const name=$('loginName').value.trim(),email=$('loginEmail').value.trim();if(!name||!email){toast('Enter your name and email');return}customer={name,email};try{localStorage.setItem('dishora_customer',JSON.stringify(customer))}catch(e){}renderAccountOrders();toast('Welcome to Dishora')}
