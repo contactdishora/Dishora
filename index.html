@@ -132,7 +132,45 @@ function addCart(id){const k=id+'|'+(sel[id]||'100g');cart[k]=(cart[k]||0)+1;per
 function updateCart(){$('cartCount').textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
 function cartLines(){return Object.entries(cart).map(([k,qty])=>{const [id,size]=k.split('|'),p=products.find(x=>x.id===id);return p&&p.prices[size]!=null?{k,p,size,qty,price:p.prices[size]}:null}).filter(Boolean)}
 function cartTotal(){return cartLines().reduce((a,l)=>a+l.price*l.qty,0)}
-function openCart(){const L=cartLines();$('cartItems').innerHTML=L.length?L.map(l=>`<div class="cartline"><div><b>${l.p.name}</b> · ${l.size}<br><span class="muted">${money(l.price)} each · ${money(l.price*l.qty)}</span></div><div class="qty"><button aria-label="Remove one" onclick="changeQty('${l.k}',-1)">−</button>${l.qty}<button aria-label="Add one" onclick="changeQty('${l.k}',1)">+</button></div></div>`).join('')+`<div class="cartline"><b>Total</b><b>${money(cartTotal())}</b></div>`:'<p>Your bag is empty. Explore our spices to get started.</p>';showModal('cartModal')}
+
+function openCart(){
+  const L = cartLines();
+  const subtotal = cartTotal();
+  const delivery = L.length ? 30 : 0;
+  const total = subtotal + delivery;
+
+  $('cartItems').innerHTML = L.length
+    ? L.map(l => `
+      <div class="cartline">
+        <div>
+          <b>${l.p.name}</b> · ${l.size}<br>
+          <span class="muted">${money(l.price)} each · ${money(l.price*l.qty)}</span>
+        </div>
+        <div class="qty">
+          <button aria-label="Remove one" onclick="changeQty('${l.k}',-1)">−</button>
+          ${l.qty}
+          <button aria-label="Add one" onclick="changeQty('${l.k}',1)">+</button>
+        </div>
+      </div>
+    `).join('') + `
+      <div class="cartline">
+        <b>Subtotal</b>
+        <b>${money(subtotal)}</b>
+      </div>
+      <div class="cartline">
+        <b>Delivery Charges</b>
+        <b>${money(delivery)}</b>
+      </div>
+      <div class="cartline">
+        <b>Grand Total</b>
+        <b>${money(total)}</b>
+      </div>
+    `
+    : '<p>Your bag is empty. Explore our spices to get started.</p>';
+
+  showModal('cartModal');
+}
+
 function changeQty(k,d){cart[k]=(cart[k]||0)+d;if(cart[k]<=0)delete cart[k];persist();openCart();updateCart()}
 function openCheckout(){if(!cartLines().length){toast('Your bag is empty');return}closeModal('cartModal');showModal('checkoutModal');if(customer){$('coName').value=customer.name||'';$('coEmail').value=customer.email||''}}
 function itemText(i){return i.name+(i.size?' '+i.size:'')+' × '+i.qty}
