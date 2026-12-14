@@ -16,6 +16,7 @@
 - CSS
 - JavaScript
 - GitHub Pages (Deployment)
+- LLM Tools
 
 ## 🎯 Project Objective
 The objective of DISHORA is to create a convenient online platform where customers can explore products and place orders easily.
